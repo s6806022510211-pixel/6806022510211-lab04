@@ -8,13 +8,27 @@
 //   - ปุ่ม disabled ระหว่างรอ และแสดง <p role="alert"> เมื่อผิดพลาด
 import { useState } from "react";
 import type { SubmitEvent } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {addRequest} from "../api";
 
 export function AddForm() {
   const [name, setName] = useState("");
+  const queryClient = useQueryClient();
+  const add = useMutation({
+    mutationFn: (name: string) => addRequest(name),
+    onSuccess: () => {
+      setName("");
+      return queryClient.invalidateQueries({
+        queryKey: ["items"],
+      });
+    },
+  });
 
   function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     // CP3: เขียนต่อตรงนี้
+    e.preventDefault();
+    add.mutate(name);
   }
 
   return (
@@ -25,7 +39,8 @@ export function AddForm() {
         placeholder="ชื่ออุปกรณ์"
         aria-label="ชื่ออุปกรณ์"
       />
-      <button type="submit">เพิ่ม</button>
+      <button type="submit" disabled={add.isPending}>เพิ่ม</button>
+      {add.isError && <p role="alert">{add.error.message}</p>}
     </form>
   );
 }

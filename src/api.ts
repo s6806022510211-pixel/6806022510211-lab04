@@ -20,3 +20,18 @@ if (!res.ok) throw new Error(`โหลดไม่สําเร็จ (${res.
 
 return res.json();
 }
+
+ export async function addRequest (name:string):Promise<Equipment[]>{
+    const res = await fetch("/api/items",{
+        method:"POST",
+        headers:{
+            body:JSON.stringify({name})
+        }
+    })
+
+    if (!res.ok) throw new Error("Internal Serve  Error" );
+    return res.json();
+
+}
+
+
