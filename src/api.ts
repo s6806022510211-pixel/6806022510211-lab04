@@ -21,17 +21,37 @@ if (!res.ok) throw new Error(`โหลดไม่สําเร็จ (${res.
 return res.json();
 }
 
- export async function addRequest (name:string):Promise<Equipment[]>{
-    const res = await fetch("/api/items",{
-        method:"POST",
-        headers:{
-            body:JSON.stringify({name})
-        }
-    })
-
-    if (!res.ok) throw new Error("Internal Serve  Error" );
-    return res.json();
-
+ async function checkOk(res: Response) {
+  if (!res.ok) {
+    const body = await res.json();
+    throw new Error(body.message);
+  }
 }
 
+export async function addRequest(name: string) {
+  const res = await fetch("/api/items", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+  await checkOk(res);
+}
 
+export async function borrowRequest(id: number, userId: string) {
+  const res = await fetch(`/api/items/${id}/borrow`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ userId }),
+  });
+  await checkOk(res);
+}
+
+export async function returnRequest(id: number) {
+  const res = await fetch(`/api/items/${id}/return`, { method: "POST" });
+  await checkOk(res);
+}
+
+export async function removeRequest(id: number) {
+  const res = await fetch(`/api/items/${id}`, { method: "DELETE" });
+  await checkOk(res);
+}
